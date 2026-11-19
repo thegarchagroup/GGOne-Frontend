@@ -1,0 +1,7 @@
+services:
+  ggone-frontend:
+    build: .
+    container_name: ggone-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8110:80"

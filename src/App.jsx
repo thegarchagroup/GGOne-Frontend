@@ -1,0 +1,40 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import AppLayout from './layouts/AppLayout'
+import ProtectedRoute from './routes/ProtectedRoute'
+import LoginPage from './pages/LoginPage'
+import DepartmentsPage from './pages/DepartmentsPage'
+import DepartmentDetailPage from './pages/DepartmentDetailPage'
+import ServiceViewerPage from './pages/ServiceViewerPage'
+import NotFoundPage from './pages/NotFoundPage'
+import AdminLayout from './pages/admin/AdminLayout'
+import AdminsPage from './pages/admin/AdminsPage'
+import DepartmentsAdminPage from './pages/admin/DepartmentsAdminPage'
+import ServicesAdminPage from './pages/admin/ServicesAdminPage'
+
+export default function App() {
+  return (
+    <Routes>
+      {/* Admin sign-in only; browsing the portal needs no login */}
+      <Route path="/login" element={<LoginPage />} />
+
+      <Route element={<AppLayout />}>
+        {/* Open to everyone */}
+        <Route index element={<DepartmentsPage />} />
+        <Route path="departments/:deptId" element={<DepartmentDetailPage />} />
+        <Route path="departments/:deptId/services/:serviceId" element={<ServiceViewerPage />} />
+
+        {/* Admin console */}
+        <Route element={<ProtectedRoute adminOnly />}>
+          <Route path="admin" element={<AdminLayout />}>
+            <Route index element={<Navigate to="services" replace />} />
+            <Route path="services" element={<ServicesAdminPage />} />
+            <Route path="departments" element={<DepartmentsAdminPage />} />
+            <Route path="admins" element={<AdminsPage />} />
+          </Route>
+        </Route>
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  )
+}
