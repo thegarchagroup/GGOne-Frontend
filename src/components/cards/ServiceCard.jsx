@@ -1,57 +1,70 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Globe } from 'lucide-react'
-import { assetUrl, hostOf, initials } from '../../utils/helpers'
-import { useTilt } from '../../hooks/useTilt'
+import { AppWindow, ArrowRight, Lock, ShieldCheck } from 'lucide-react'
+import { assetUrl, initials } from '../../utils/helpers'
 
 /**
- * Light "app tile" with a glowing animated border and cursor spotlight.
- * Embedded services open inside the portal; "same_tab" ones navigate this tab.
+ * Service card: header (logo, name, description), a navy tile per hotel link,
+ * then "back end" rows underneath. Admin-only links/services only reach admins (the API filters them).
  */
-export default function ServiceCard({ service, departmentId, theme, index = 0 }) {
+export default function ServiceCard({ service, departmentId, index = 0 }) {
   const img = assetUrl(service.image_url)
-  const tilt = useTilt(5)
-  const style = { '--from': theme.from, '--to': theme.to, '--accent': theme.accent }
-  const className = `svc-card${service.is_active ? '' : ' is-inactive'}`
+  const tiles = service.links.filter((l) => l.kind === 'property')
+  const rows = service.links.filter((l) => l.kind === 'backend')
 
-  const inner = (
-    <>
-      <span className="svc-card__spot" aria-hidden="true" />
-      <div className="svc-card__media">
-        {img ? (
-          <img src={img} alt="" loading="lazy" />
-        ) : (
-          <div className="svc-card__placeholder" aria-hidden="true">
-            <span className="svc-card__bubble svc-card__bubble--1" />
-            <span className="svc-card__bubble svc-card__bubble--2" />
-            <span className="svc-card__mono">{initials(service.name)}</span>
-          </div>
-        )}
-        {!service.is_active && <span className="pill pill--muted svc-card__flag">Hidden</span>}
-      </div>
-      <div className="svc-card__body">
-        <h3 className="svc-card__name">{service.name}</h3>
-        {service.description && <p className="svc-card__desc">{service.description}</p>}
-        <div className="svc-card__foot">
-          <span className="svc-card__host">
-            <Globe size={13} /> {hostOf(service.url)}
-          </span>
-          <span className="svc-card__open">
-            Open <ArrowRight size={15} />
-          </span>
-        </div>
-      </div>
-    </>
-  )
+  // Embedded apps open in the portal viewer; "same_tab" ones navigate this tab
+  const LinkTo = ({ link, className, children }) =>
+    service.open_mode === 'same_tab' ? (
+      <a href={link.url} className={className}>{children}</a>
+    ) : (
+      <Link to={`/departments/${departmentId}/services/${service.id}?link=${link.id}`} className={className}>
+        {children}
+      </Link>
+    )
 
   return (
-    <div className="svc-card-wrap" style={{ animationDelay: `${150 + index * 80}ms` }}>
-      {service.open_mode === 'same_tab' ? (
-        <a href={service.url} className={className} style={style} {...tilt}>{inner}</a>
-      ) : (
-        <Link to={`/departments/${departmentId}/services/${service.id}`} className={className} style={style} {...tilt}>
-          {inner}
-        </Link>
+    <article
+      className={`svc2${service.admin_only ? ' svc2--admin' : ''}${service.is_active ? '' : ' is-inactive'}`}
+      style={{ animationDelay: `${120 + index * 80}ms` }}
+    >
+      <header className="svc2__head">
+        <span className="svc2__logo">
+          {img ? <img src={img} alt="" /> : <span>{initials(service.name).slice(0, 1)}</span>}
+        </span>
+        <div className="svc2__title">
+          <h3>{service.name}</h3>
+          {service.description && <p>{service.description}</p>}
+        </div>
+        {service.admin_only && (
+          <span className="svc2__badge" title="Only admins can see this service">
+            <ShieldCheck size={13} /> Admin only
+          </span>
+        )}
+      </header>
+
+      {tiles.length > 0 && (
+        <div className="svc2__tiles" style={{ '--cols': Math.min(tiles.length, 3) }}>
+          {tiles.map((t, i) => (
+            <LinkTo key={t.id} link={t} className={`svc2__tile${t.admin_only ? ' is-admin' : ''}`}>
+              <span className="svc2__tile-shine" aria-hidden="true" />
+              <span className="svc2__code" style={{ animationDelay: `${300 + index * 80 + i * 70}ms` }}>
+                {t.code || <AppWindow size={26} strokeWidth={1.6} />}
+              </span>
+              <span className="svc2__label">{t.label || (tiles.length === 1 ? 'Open the app' : '')}</span>
+              {t.admin_only && <span className="svc2__tile-lock" title="Admin only"><Lock size={12} /></span>}
+              <span className="svc2__open">Open <ArrowRight size={14} /></span>
+            </LinkTo>
+          ))}
+        </div>
       )}
-    </div>
+
+      {rows.map((r) => (
+        <LinkTo key={r.id} link={r} className="svc2__row">
+          <Lock size={17} className="svc2__row-icon" />
+          <span className="svc2__row-label">{r.label || 'Back end access'}</span>
+          {r.admin_only && <span className="svc2__row-tag">Admin</span>}
+          <span className="svc2__open svc2__open--ghost">Open <ArrowRight size={14} /></span>
+        </LinkTo>
+      ))}
+    </article>
   )
 }

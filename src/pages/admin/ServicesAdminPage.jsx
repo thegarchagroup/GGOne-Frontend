@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { AppWindow, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
+import { AppWindow, ExternalLink, Eye, EyeOff, Lock, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react'
 import { deleteService, listAllDepartments, listServices } from '../../api/adminApi'
 import { useToast } from '../../context/ToastContext'
 import { useFetch } from '../../hooks/useFetch'
@@ -82,12 +82,20 @@ export default function ServicesAdminPage() {
                   <div className="admin-item__title">
                     <strong>{s.name}</strong>
                     <span className="tag">{s.department_name}</span>
-                    {!s.is_active && <span className="pill pill--muted">Hidden</span>}
+                    {!s.is_active ? <span className="pill pill--muted"><EyeOff size={12} />&nbsp;Hidden</span>
+                      : s.admin_only ? <span className="pill pill--gold"><ShieldCheck size={12} />&nbsp;Admin only</span>
+                      : <span className="pill pill--ok"><Eye size={12} />&nbsp;Public</span>}
                     {s.open_mode === 'same_tab' && <span className="pill">Full page</span>}
                   </div>
-                  <a className="admin-item__link" href={s.url}>
-                    <ExternalLink size={13} /> {hostOf(s.url)}
-                  </a>
+                  <div className="admin-item__links">
+                    {s.links.map((l) => (
+                      <a key={l.id} className="link-chip" href={l.url} title={l.url}>
+                        {l.kind === 'backend' ? <Lock size={11} /> : <ExternalLink size={11} />}
+                        {l.kind === 'backend' ? l.label || 'Back end' : l.code || l.label || hostOf(l.url)}
+                        {l.admin_only && <ShieldCheck size={11} className="link-chip__admin" />}
+                      </a>
+                    ))}
+                  </div>
                 </div>
                 <div className="row-actions">
                   <button className="icon-btn" onClick={() => setEditing(s)} aria-label={`Edit ${s.name}`} title="Edit"><Pencil size={15} /></button>
