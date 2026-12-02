@@ -10,6 +10,8 @@ import AdminLayout from './pages/admin/AdminLayout'
 import AdminsPage from './pages/admin/AdminsPage'
 import DepartmentsAdminPage from './pages/admin/DepartmentsAdminPage'
 import ServicesAdminPage from './pages/admin/ServicesAdminPage'
+import LoginsPage from './pages/admin/LoginsPage'
+import ActivityLogPage from './pages/admin/ActivityLogPage'
 
 export default function App() {
   return (
@@ -29,7 +31,9 @@ export default function App() {
             <Route index element={<Navigate to="services" replace />} />
             <Route path="services" element={<ServicesAdminPage />} />
             <Route path="departments" element={<DepartmentsAdminPage />} />
+            <Route path="logins" element={<LoginsPage />} />
             <Route path="admins" element={<AdminsPage />} />
+            <Route path="activity" element={<ActivityLogPage />} />
           </Route>
         </Route>
 

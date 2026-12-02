@@ -1,11 +1,13 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { AppWindow, Building2, Users } from 'lucide-react'
+import { AppWindow, Building2, History, KeyRound, Users } from 'lucide-react'
 import RevealText from '../../components/effects/RevealText'
 
 const TABS = [
   { to: 'services', label: 'Services', icon: AppWindow },
   { to: 'departments', label: 'Departments', icon: Building2 },
+  { to: 'logins', label: 'Logins', icon: KeyRound },
   { to: 'admins', label: 'Admins', icon: Users },
+  { to: 'activity', label: 'Activity Log', icon: History },
 ]
 
 export default function AdminLayout() {
@@ -15,7 +17,7 @@ export default function AdminLayout() {
         <div>
           <p className="eyebrow eyebrow--anim">Administration</p>
           <RevealText as="h1" className="page-title page-title--shimmer" text="Admin console" delay={80} />
-          <p className="muted">Manage the departments and the apps inside each one. Everything visible here is open to everyone.</p>
+          <p className="muted">Manage departments, the apps inside them and their saved logins. Only admins can see this console.</p>
         </div>
       </header>
       <nav className="tabs fade-up" style={{ animationDelay: '200ms' }}>
