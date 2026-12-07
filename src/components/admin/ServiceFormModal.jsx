@@ -13,7 +13,7 @@ const isUrl = (v) => /^https?:\/\/\S+$/i.test((v || '').trim())
 
 const blank = (deptId) => ({
   department_id: deptId ? Number(deptId) : '', name: '', description: '', image_url: null,
-  open_mode: 'embed', sort_order: 0, is_active: true, accent: 'navy',
+  open_mode: 'embed', sort_order: 0, is_active: true, accent: 'sky',
   // public link + its panel
   hotel: '', public_url: '', public_title: '', public_subtitle: '', public_button: '',
   // back-end link
@@ -27,7 +27,7 @@ const fromService = (s) => {
   return {
     ...blank(),
     ...s,
-    accent: s.accent || 'navy',
+    accent: s.accent || 'sky',
     hotel: pub?.code || '',
     public_url: pub?.url || '',
     backend_label: be?.label || 'Admin back end access',
@@ -69,7 +69,7 @@ export default function ServiceFormModal({ open, service, departments, defaultDe
     const payload = {
       department_id: Number(form.department_id), name: form.name.trim(), description: form.description.trim(),
       image_url: form.image_url || null, open_mode: form.open_mode, sort_order: Number(form.sort_order) || 0,
-      is_active: form.is_active, accent: form.accent,
+      is_active: form.is_active, accent: form.accent === 'sky' ? '' : form.accent, // sky = default, saved as ''
       public_title: form.public_title.trim(), public_subtitle: form.public_subtitle.trim(), public_button: form.public_button.trim(),
       links: toLinks(form),
     }

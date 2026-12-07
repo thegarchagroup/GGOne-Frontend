@@ -856,3 +856,42 @@ a.svc3__row:hover .svc3__row-btn { background: var(--p2); border-color: var(--p2
 .swatch.is-on { border-color: var(--ink); font-weight: 600; }
 .swatch:has(input:focus-visible) { outline: 2px solid var(--brass); outline-offset: 2px; }
 @media (max-width: 900px) { .svc-editor { grid-template-columns: 1fr; } .svc-editor__preview { position: static; order: -1; } }
+
+/* ==========================================================================
+   Brand colours: white background, sky-blue (#609BD9) tiles.
+   White text on the blue gets a subtle grey outline/shadow.
+   ========================================================================== */
+:root {
+  --bg: #ffffff;
+  --surface-2: #f6f8fb;
+  --line: #e4e8ee;
+  --line-2: #d3d9e2;
+  --sky: #609BD9;
+  --sky-dark: #4a86c7;
+  --sky-soft: #eaf2fb;
+  --tile-text-shadow: 0 1px 2px rgba(40, 60, 90, .35), 0 0 1px rgba(40, 60, 90, .45);
+}
+body { background: #ffffff; }
+.aurora:not(.aurora--dark) { display: none; }            /* plain white page */
+.topbar { background: rgba(255, 255, 255, .92); }
+
+/* department tiles + banner */
+.dept-card__shade { background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(22, 58, 104, .38) 100%); }
+.dept-card__name, .dept-card__desc, .dept-card__foot, .dept-hero h1, .dept-hero p { text-shadow: var(--tile-text-shadow); }
+.dept-card__art-icon, .dept-hero__big-icon { opacity: .3; }
+.dept-card { box-shadow: 0 10px 30px -14px rgba(74, 134, 199, .55); }
+.dept-card:hover { box-shadow: 0 30px 60px -20px rgba(74, 134, 199, .7), 0 0 0 1px rgba(255,255,255,.2); }
+.dept-card__go { color: var(--sky-dark); }
+.dept-hero__shade { background: linear-gradient(90deg, rgba(22, 58, 104, .3), rgba(0,0,0,0)); }
+.dept-hero { box-shadow: 0 24px 50px -26px rgba(74, 134, 199, .8); }
+
+/* service panels */
+.svc3__eyebrow, .svc3__ptitle, .svc3__psub { text-shadow: var(--tshadow, none); }
+.svc3 { box-shadow: 0 1px 2px rgba(29,27,24,.05), 0 14px 32px -24px rgba(74, 134, 199, .55); }
+
+/* small blue accents across the admin */
+.admin-item__thumb { background: linear-gradient(140deg, var(--from, var(--sky)), var(--to, var(--sky-dark))); color: var(--accent, #fff); text-shadow: var(--tile-text-shadow); }
+.viewer__chip.is-on, .link-section__num, .vault__logo { background: var(--sky); }
+.link-row { border-left-color: var(--sky); }
+.quick-add__btn:hover:not(:disabled) { border-color: var(--sky); color: var(--sky-dark); background: var(--sky-soft); }
+.link-chip, .act--updated { background: var(--sky-soft); color: #2f6aa8; }
