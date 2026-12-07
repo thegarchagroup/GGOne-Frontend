@@ -1,10 +1,11 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { AppWindow, Building2, History, KeyRound, Users } from 'lucide-react'
+import { AppWindow, Building2, History, KeyRound, Network, Users } from 'lucide-react'
 import RevealText from '../../components/effects/RevealText'
 
 const TABS = [
   { to: 'services', label: 'Services', icon: AppWindow },
   { to: 'departments', label: 'Departments', icon: Building2 },
+  { to: '/org-chart', label: 'Org Chart', icon: Network },
   { to: 'logins', label: 'Logins', icon: KeyRound },
   { to: 'admins', label: 'Admins', icon: Users },
   { to: 'activity', label: 'Activity Log', icon: History },

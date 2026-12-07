@@ -6,6 +6,7 @@ import DepartmentsPage from './pages/DepartmentsPage'
 import DepartmentDetailPage from './pages/DepartmentDetailPage'
 import ServiceViewerPage from './pages/ServiceViewerPage'
 import NotFoundPage from './pages/NotFoundPage'
+import OrgChartPage from './pages/OrgChartPage'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminsPage from './pages/admin/AdminsPage'
 import DepartmentsAdminPage from './pages/admin/DepartmentsAdminPage'
@@ -24,6 +25,9 @@ export default function App() {
         <Route index element={<DepartmentsPage />} />
         <Route path="departments/:deptId" element={<DepartmentDetailPage />} />
         <Route path="departments/:deptId/services/:serviceId" element={<ServiceViewerPage />} />
+        {/* One org chart, reachable from every department it's linked to */}
+        <Route path="org-chart" element={<OrgChartPage />} />
+        <Route path="departments/:deptId/org-chart" element={<OrgChartPage />} />
 
         {/* Admin console */}
         <Route element={<ProtectedRoute adminOnly />}>

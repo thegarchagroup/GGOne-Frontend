@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
-import { AppWindow, Plus } from 'lucide-react'
+import { AppWindow, ArrowRight, Network, Plus } from 'lucide-react'
 import { getDepartment, getDepartmentServices } from '../api/portalApi'
+import { getOrgChart } from '../api/orgChartApi'
 import { useAuth } from '../context/AuthContext'
 import { useFetch } from '../hooks/useFetch'
 import { themeFor } from '../constants/departmentThemes'
@@ -17,6 +18,9 @@ export default function DepartmentDetailPage() {
     () => Promise.all([getDepartment(deptId), getDepartmentServices(deptId)]),
     [deptId],
   )
+
+  // The shared org chart, if this department is one of the places it's shown
+  const { data: orgChart } = useFetch(() => getOrgChart().catch(() => null), [])
 
   if (loading) return <div className="page"><Spinner /></div>
   if (error) return <div className="page"><ErrorState message={error} onRetry={reload} /></div>
@@ -55,6 +59,17 @@ export default function DepartmentDetailPage() {
           </Link>
         )}
       </section>
+
+      {orgChart?.department_ids.includes(dept.id) && (
+        <Link to={`/departments/${dept.id}/org-chart`} className="org-tile">
+          <span className="org-tile__icon"><Network size={26} /></span>
+          <span className="org-tile__text">
+            <strong>{orgChart.title}</strong>
+            <span>{orgChart.data.properties.map((p) => p.name).join(' · ')} · updated {orgChart.data.updated_label}</span>
+          </span>
+          <span className="org-tile__go">View chart <ArrowRight size={15} /></span>
+        </Link>
+      )}
 
       <h2 className="section-title">
         Services <span className="count">{services.length}</span>
