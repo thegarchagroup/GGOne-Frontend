@@ -3,7 +3,6 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ExternalLink, Lock, RotateCw } from 'lucide-react'
 import { getDepartment, getService } from '../api/portalApi'
 import { useFetch } from '../hooks/useFetch'
-import { useAuth } from '../context/AuthContext'
 import { ErrorState, Spinner } from '../components/common/Feedback'
 
 /**
@@ -15,10 +14,9 @@ export default function ServiceViewerPage() {
   const { deptId, serviceId } = useParams()
   const [params] = useSearchParams()
   const linkParam = params.get('link')
-  const { user } = useAuth()
   const { data, loading, error, reload } = useFetch(
     () => Promise.all([getDepartment(deptId), getService(serviceId)]),
-    [deptId, serviceId, user?.id],
+    [deptId, serviceId],
   )
   const [frameKey, setFrameKey] = useState(0)
   const [loaded, setLoaded] = useState(false)

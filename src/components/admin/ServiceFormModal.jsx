@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowUp, Building, Eye, EyeOff, Lock, Plus, ShieldCheck, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Building, Link2, Lock, Trash2 } from 'lucide-react'
 import { createService, updateService } from '../../api/adminApi'
 import { useToast } from '../../context/ToastContext'
 import { HOTELS } from '../../constants/hotels'
@@ -7,24 +7,34 @@ import { errorMessage } from '../../utils/helpers'
 import ImageUploader from '../common/ImageUploader'
 import Modal from '../common/Modal'
 
-// One control for two stored flags: is_active (hidden from all) and admin_only (admins only)
-const VISIBILITY = [
-  { value: 'public', label: 'Public', icon: Eye, hint: 'Everyone who opens the portal link sees it.' },
-  { value: 'admin', label: 'Admin only', icon: ShieldCheck, hint: 'Only visible when signed in as admin.' },
-  { value: 'hidden', label: 'Hidden', icon: EyeOff, hint: 'Nobody sees it in the portal; it stays here in the console.' },
-]
-const toVisibility = (s) => (!s.is_active ? 'hidden' : s.admin_only ? 'admin' : 'public')
-const fromVisibility = (v) => ({ is_active: v !== 'hidden', admin_only: v === 'admin' })
+const isUrl = (v) => /^https?:\/\/\S+$/i.test((v || '').trim())
 
 let tmpKey = 0
-const newLink = (over = {}) => ({ _key: `n${tmpKey++}`, kind: 'property', code: '', label: '', url: '', admin_only: false, ...over })
+const newTile = (over = {}) => ({ _key: `n${tmpKey++}`, code: '', label: '', url: '', ...over })
 
 const blank = (deptId) => ({
   department_id: deptId ? Number(deptId) : '', name: '', description: '', image_url: null,
-  open_mode: 'embed', sort_order: 0, visibility: 'public', links: [newLink()],
+  open_mode: 'embed', sort_order: 0, is_active: true,
+  tiles: [newTile()], backend_label: 'Back end access', backend_url: '',
 })
 
-/** Add / edit a service: its card details, who can see it, and its buttons (hotel tiles + back-end rows). */
+// Split a saved service into the two sections of the form
+const fromService = (s) => {
+  const backend = s.links.find((l) => l.kind === 'backend')
+  const tiles = s.links.filter((l) => l.kind === 'property').map((l) => ({ ...l, _key: `e${l.id}` }))
+  return {
+    ...s,
+    tiles: tiles.length ? tiles : [newTile()],
+    backend_label: backend?.label || 'Back end access',
+    backend_url: backend?.url || '',
+  }
+}
+
+/**
+ * Add / edit a service. Every service asks for both:
+ *  - Open view: one or more hotel tiles (MX / SH / VB …), or a single link
+ *  - Back end access: one link, shown as the row under the tiles
+ */
 export default function ServiceFormModal({ open, service, departments, defaultDepartmentId, onClose, onSaved }) {
   const toast = useToast()
   const editing = !!service
@@ -35,42 +45,45 @@ export default function ServiceFormModal({ open, service, departments, defaultDe
   useEffect(() => {
     if (!open) return
     setError('')
-    setForm(service
-      ? { ...service, visibility: toVisibility(service), links: service.links.map((l) => ({ ...l, _key: `e${l.id}` })) }
-      : blank(defaultDepartmentId))
+    setForm(service ? fromService(service) : blank(defaultDepartmentId))
   }, [open, service, defaultDepartmentId])
 
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
 
-  // ---- links editor
-  const setLink = (key, patch) => setForm((f) => ({ ...f, links: f.links.map((l) => (l._key === key ? { ...l, ...patch } : l)) }))
-  const removeLink = (key) => setForm((f) => ({ ...f, links: f.links.filter((l) => l._key !== key) }))
-  const moveLink = (i, dir) => setForm((f) => {
-    const links = [...f.links]
+  // ---- open-view tiles
+  const setTile = (key, patch) => setForm((f) => ({ ...f, tiles: f.tiles.map((t) => (t._key === key ? { ...t, ...patch } : t)) }))
+  const removeTile = (key) => setForm((f) => ({ ...f, tiles: f.tiles.filter((t) => t._key !== key) }))
+  const moveTile = (i, dir) => setForm((f) => {
+    const tiles = [...f.tiles]
     const j = i + dir
-    if (j < 0 || j >= links.length) return f
-    ;[links[i], links[j]] = [links[j], links[i]]
-    return { ...f, links }
+    if (j < 0 || j >= tiles.length) return f
+    ;[tiles[i], tiles[j]] = [tiles[j], tiles[i]]
+    return { ...f, tiles }
   })
-  const addLink = (over) => setForm((f) => {
+  const addTile = (over) => setForm((f) => {
     // Replace the empty starter row instead of stacking a second blank one
-    const links = f.links.length === 1 && !f.links[0].url && !f.links[0].label && !f.links[0].code ? [] : f.links
-    return { ...f, links: [...links, newLink(over)] }
+    const tiles = f.tiles.length === 1 && !f.tiles[0].url && !f.tiles[0].label && !f.tiles[0].code ? [] : f.tiles
+    return { ...f, tiles: [...tiles, newTile(over)] }
   })
-  const hasHotel = (code) => form.links.some((l) => l.kind === 'property' && l.code === code)
+  const hasHotel = (code) => form.tiles.some((t) => t.code === code)
 
   const submit = async (e) => {
     e.preventDefault()
     setError('')
     if (!form.department_id) return setError('Choose a department')
-    if (form.links.length === 0) return setError('Add at least one link')
-    const bad = form.links.findIndex((l) => !/^https?:\/\/\S+$/i.test(l.url.trim()))
-    if (bad >= 0) return setError(`Link ${bad + 1}: URL must start with http:// or https://`)
+    if (form.tiles.length === 0) return setError('Add at least one open-view link')
+    const bad = form.tiles.findIndex((t) => !isUrl(t.url))
+    if (bad >= 0) return setError(`Open view link ${bad + 1}: URL must start with http:// or https://`)
+    if (!isUrl(form.backend_url)) return setError('Back end access: URL must start with http:// or https://')
+
     const payload = {
       department_id: Number(form.department_id), name: form.name.trim(), description: form.description,
       image_url: form.image_url || null, open_mode: form.open_mode, sort_order: Number(form.sort_order) || 0,
-      ...fromVisibility(form.visibility),
-      links: form.links.map(({ kind, code, label, url, admin_only }) => ({ kind, code, label, url: url.trim(), admin_only })),
+      is_active: form.is_active,
+      links: [
+        ...form.tiles.map(({ code, label, url }) => ({ kind: 'property', code, label, url: url.trim() })),
+        { kind: 'backend', label: form.backend_label.trim() || 'Back end access', url: form.backend_url.trim() },
+      ],
     }
     setBusy(true)
     try {
@@ -85,8 +98,6 @@ export default function ServiceFormModal({ open, service, departments, defaultDe
     }
   }
 
-  const vis = VISIBILITY.find((v) => v.value === form.visibility)
-
   return (
     <Modal open={open} onClose={onClose} title={editing ? `Edit ${service.name}` : 'Add service'} width={760}
       footer={<>
@@ -94,20 +105,6 @@ export default function ServiceFormModal({ open, service, departments, defaultDe
         <button className="btn btn--primary" form="svc-form" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
       </>}>
       <form id="svc-form" className="form" onSubmit={submit}>
-        {/* Who can see it */}
-        <div className="field">
-          <span className="field__label">Who can see this service</span>
-          <div className="vis-picker">
-            {VISIBILITY.map(({ value, label, icon: Icon }) => (
-              <label key={value} className={`vis-picker__opt vis-picker__opt--${value}${form.visibility === value ? ' is-on' : ''}`}>
-                <input type="radio" name="visibility" value={value} checked={form.visibility === value} onChange={set('visibility')} />
-                <Icon size={16} /> {label}
-              </label>
-            ))}
-          </div>
-          <small className="muted">{vis.hint}</small>
-        </div>
-
         <div className="form__row">
           <label className="field"><span className="field__label">Department *</span>
             <select value={form.department_id} onChange={set('department_id')} required>
@@ -120,59 +117,54 @@ export default function ServiceFormModal({ open, service, departments, defaultDe
         <label className="field"><span className="field__label">Short description</span>
           <input value={form.description} onChange={set('description')} placeholder="e.g. Engineering maintenance tracker" /></label>
 
-        {/* Buttons on the card */}
-        <div className="field">
-          <span className="field__label">Links on the card</span>
+        {/* 1 · Open view */}
+        <fieldset className="link-section">
+          <legend><span className="link-section__num">1</span> Open view <span className="muted">— the hotel tiles on the card</span></legend>
           <div className="quick-add">
             {HOTELS.map((h) => (
               <button key={h.code} type="button" className="quick-add__btn" disabled={hasHotel(h.code)}
-                onClick={() => addLink({ kind: 'property', code: h.code, label: h.label })}>
+                onClick={() => addTile({ code: h.code, label: h.label })}>
                 <Building size={14} /> {h.code} · {h.label}
               </button>
             ))}
-            <button type="button" className="quick-add__btn"
-              onClick={() => addLink({ kind: 'backend', label: 'Back end access', admin_only: true })}>
-              <Lock size={14} /> Back end access
-            </button>
-            <button type="button" className="quick-add__btn" onClick={() => addLink()}>
-              <Plus size={14} /> Other link
+            <button type="button" className="quick-add__btn" onClick={() => addTile()}>
+              <Link2 size={14} /> Other link
             </button>
           </div>
-
           <div className="link-list">
-            {form.links.map((l, i) => (
-              <div key={l._key} className={`link-row${l.kind === 'backend' ? ' link-row--backend' : ''}`}>
+            {form.tiles.map((t, i) => (
+              <div key={t._key} className="link-row">
                 <div className="link-row__top">
-                  <select value={l.kind} onChange={(e) => setLink(l._key, { kind: e.target.value })} aria-label="Link type">
-                    <option value="property">Hotel tile</option>
-                    <option value="backend">Back-end row</option>
-                  </select>
-                  {l.kind === 'property' && (
-                    <input className="link-row__code" value={l.code} maxLength={4} placeholder="MX" aria-label="Short code"
-                      onChange={(e) => setLink(l._key, { code: e.target.value.toUpperCase() })} />
-                  )}
-                  <input value={l.label} maxLength={150} aria-label="Label"
-                    placeholder={l.kind === 'backend' ? 'Back end access' : 'e.g. Maxwell Reserve'}
-                    onChange={(e) => setLink(l._key, { label: e.target.value })} />
+                  <input className="link-row__code" value={t.code} maxLength={4} placeholder="MX" aria-label="Short code"
+                    onChange={(e) => setTile(t._key, { code: e.target.value.toUpperCase() })} />
+                  <input value={t.label} maxLength={150} aria-label="Label" placeholder="e.g. Maxwell Reserve"
+                    onChange={(e) => setTile(t._key, { label: e.target.value })} />
                   <div className="link-row__tools">
-                    <button type="button" className="icon-btn" onClick={() => moveLink(i, -1)} disabled={i === 0} aria-label="Move up"><ArrowUp size={14} /></button>
-                    <button type="button" className="icon-btn" onClick={() => moveLink(i, 1)} disabled={i === form.links.length - 1} aria-label="Move down"><ArrowDown size={14} /></button>
-                    <button type="button" className="icon-btn icon-btn--danger" onClick={() => removeLink(l._key)} disabled={form.links.length === 1} aria-label="Remove link"><Trash2 size={14} /></button>
+                    <button type="button" className="icon-btn" onClick={() => moveTile(i, -1)} disabled={i === 0} aria-label="Move up"><ArrowUp size={14} /></button>
+                    <button type="button" className="icon-btn" onClick={() => moveTile(i, 1)} disabled={i === form.tiles.length - 1} aria-label="Move down"><ArrowDown size={14} /></button>
+                    <button type="button" className="icon-btn icon-btn--danger" onClick={() => removeTile(t._key)} disabled={form.tiles.length === 1} aria-label="Remove"><Trash2 size={14} /></button>
                   </div>
                 </div>
-                <div className="link-row__bottom">
-                  <input type="url" value={l.url} placeholder="https://ai.thegarchagroup.com/…" aria-label="URL" required
-                    onChange={(e) => setLink(l._key, { url: e.target.value })} />
-                  <label className="switch switch--sm" title="Only visible when signed in as admin">
-                    <input type="checkbox" checked={l.admin_only} onChange={(e) => setLink(l._key, { admin_only: e.target.checked })} />
-                    <span className="switch__track" /><span>Admin only</span>
-                  </label>
-                </div>
+                <input type="url" value={t.url} placeholder="Open view URL — https://ai.thegarchagroup.com/…" aria-label="Open view URL" required
+                  onChange={(e) => setTile(t._key, { url: e.target.value })} />
               </div>
             ))}
           </div>
-          <small className="muted">Hotel tiles show side by side (up to 3 per row); back-end rows sit underneath. Each link can be made admin-only.</small>
-        </div>
+          <small className="muted">One tile per hotel (up to 3 per row). For an app with a single open view, use one tile and leave the code empty.</small>
+        </fieldset>
+
+        {/* 2 · Back end */}
+        <fieldset className="link-section link-section--backend">
+          <legend><span className="link-section__num">2</span> Back end access <span className="muted">— the row under the tiles</span></legend>
+          <div className="link-row link-row--backend">
+            <div className="link-row__top">
+              <Lock size={16} className="link-row__lock" />
+              <input value={form.backend_label} onChange={set('backend_label')} maxLength={150} aria-label="Back end label" placeholder="Back end access" />
+            </div>
+            <input type="url" value={form.backend_url} onChange={set('backend_url')} required aria-label="Back end URL"
+              placeholder="Back end URL — https://ai.thegarchagroup.com/…" />
+          </div>
+        </fieldset>
 
         <ImageUploader label="Logo / card picture (optional — the first letter is used if empty)" aspect="3 / 1" value={form.image_url}
           onChange={(url) => setForm((f) => ({ ...f, image_url: url }))} />
@@ -193,6 +185,8 @@ export default function ServiceFormModal({ open, service, departments, defaultDe
           </div>
           <label className="field field--narrow"><span className="field__label">Order</span>
             <input type="number" value={form.sort_order} onChange={set('sort_order')} /></label>
+          <label className="switch"><input type="checkbox" checked={form.is_active} onChange={set('is_active')} />
+            <span className="switch__track" /><span>Show in portal</span></label>
         </div>
         {error && <p className="form__error">{error}</p>}
       </form>

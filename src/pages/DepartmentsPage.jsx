@@ -13,8 +13,8 @@ function greeting() {
 }
 
 export default function DepartmentsPage() {
-  const { user, isAdmin } = useAuth()
-  const { data, loading, error, reload } = useFetch(getDepartments, [user?.id])
+  const { isAdmin } = useAuth()
+  const { data, loading, error, reload } = useFetch(getDepartments)
 
   return (
     <div className="page">

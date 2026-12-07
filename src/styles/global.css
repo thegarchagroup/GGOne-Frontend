@@ -769,3 +769,14 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 .act--viewed { background: var(--brass-soft); color: #7a5e26; border-color: #e8d9b8; }
 .tabs { overflow-x: auto; }
 @media (max-width: 720px) { .vault-grid { grid-template-columns: 1fr; } .vault__role .row-actions { opacity: 1; } }
+
+/* ---------- Service form: Open view / Back end sections ---------- */
+.link-section { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.link-section legend { padding: 0 6px; font-size: 13.5px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.link-section legend .muted { font-weight: 400; font-size: 12.5px; }
+.link-section__num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #0f3e7c; color: #fff; font-size: 12px; }
+.link-section--backend .link-section__num { background: #5b6372; }
+.link-section .link-row { background: var(--surface); }
+.link-row > input[type=url] { height: 38px; }
+.link-row__lock { color: var(--ink-2); flex-shrink: 0; margin: 0 4px 0 2px; }
+.pill--warn { background: #fff4e0; color: #9a5b00; border-color: #f3dcb0; }

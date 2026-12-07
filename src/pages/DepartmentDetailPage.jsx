@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { AppWindow, Plus, ShieldCheck } from 'lucide-react'
+import { AppWindow, Plus } from 'lucide-react'
 import { getDepartment, getDepartmentServices } from '../api/portalApi'
 import { useAuth } from '../context/AuthContext'
 import { useFetch } from '../hooks/useFetch'
@@ -12,10 +12,10 @@ import RevealText from '../components/effects/RevealText'
 
 export default function DepartmentDetailPage() {
   const { deptId } = useParams()
-  const { user, isAdmin } = useAuth()
+  const { isAdmin } = useAuth()
   const { data, loading, error, reload } = useFetch(
     () => Promise.all([getDepartment(deptId), getDepartmentServices(deptId)]),
-    [deptId, user?.id], // re-load on sign in/out: admins also get admin-only services and links
+    [deptId],
   )
 
   if (loading) return <div className="page"><Spinner /></div>
@@ -58,9 +58,6 @@ export default function DepartmentDetailPage() {
 
       <h2 className="section-title">
         Services <span className="count">{services.length}</span>
-        {isAdmin && (
-          <span className="admin-view-note"><ShieldCheck size={14} /> Admin view: admin-only services and links are shown</span>
-        )}
       </h2>
 
       {services.length === 0 ? (
