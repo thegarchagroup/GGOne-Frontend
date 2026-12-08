@@ -42,6 +42,15 @@ export default function ServiceCard({ service, departmentId, index = 0, preview 
         </div>
       </header>
 
+      {!pub && (
+        // back-end-only service: same size as the others, points to the row below
+        <div className="svc3__panel svc3__panel--none">
+          <Lock size={26} strokeWidth={1.6} />
+          <span className="svc3__none-title">Back end only</span>
+          <span className="svc3__none-sub">No public page. Use the back-end access below.</span>
+        </div>
+      )}
+
       {pub && (
         <LinkTo link={pub} className="svc3__panel">
           <span className="svc3__shine" aria-hidden="true" />
@@ -66,9 +75,9 @@ export default function ServiceCard({ service, departmentId, index = 0, preview 
         <div className="svc3__row svc3__row--empty" aria-hidden="true" />
       )}
 
-      {pub && (
+      {(pub || backend) && (
         <footer className="svc3__foot">
-          <Globe size={12} /> {hostOf(pub.url) || 'link address'}
+          <Globe size={12} /> {hostOf((pub || backend).url) || 'link address'}
         </footer>
       )}
     </article>

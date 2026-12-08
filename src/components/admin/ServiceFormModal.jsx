@@ -35,13 +35,13 @@ const fromService = (s) => {
   }
 }
 
-// The form's fields → the two links the API stores
+// The form's fields → the links the API stores (a field left empty = no such link)
 const toLinks = (f) => {
   const hotel = HOTELS.find((h) => h.code === f.hotel)
-  return [
-    { kind: 'property', code: hotel?.code || '', label: hotel?.label || '', url: f.public_url.trim() },
-    { kind: 'backend', code: '', label: f.backend_label.trim() || 'Admin back end access', url: f.backend_url.trim() },
-  ]
+  const links = []
+  if (f.public_url.trim()) links.push({ kind: 'property', code: hotel?.code || '', label: hotel?.label || '', url: f.public_url.trim() })
+  if (f.backend_url.trim()) links.push({ kind: 'backend', code: '', label: f.backend_label.trim() || 'Admin back end access', url: f.backend_url.trim() })
+  return links
 }
 
 /** Add / edit a service: asks for the public link and the back-end link, with a live preview of the card. */
@@ -64,8 +64,9 @@ export default function ServiceFormModal({ open, service, departments, defaultDe
     e.preventDefault()
     setError('')
     if (!form.department_id) return setError('Choose a department')
-    if (!isUrl(form.public_url)) return setError('Public link must start with http:// or https://')
-    if (!isUrl(form.backend_url)) return setError('Back-end link must start with http:// or https://')
+    if (!form.public_url.trim() && !form.backend_url.trim()) return setError('Add a public link, a back-end link, or both')
+    if (form.public_url.trim() && !isUrl(form.public_url)) return setError('Public link must start with http:// or https://')
+    if (form.backend_url.trim() && !isUrl(form.backend_url)) return setError('Back-end link must start with http:// or https://')
     const payload = {
       department_id: Number(form.department_id), name: form.name.trim(), description: form.description.trim(),
       image_url: form.image_url || null, open_mode: form.open_mode, sort_order: Number(form.sort_order) || 0,
@@ -113,9 +114,9 @@ export default function ServiceFormModal({ open, service, departments, defaultDe
 
           {/* 1 · Public link */}
           <fieldset className="link-section">
-            <legend><span className="link-section__num">1</span> Public link <span className="muted">— the big panel everyone sees</span></legend>
-            <label className="field"><span className="field__label"><Globe size={13} className="inline-icon" /> Public URL *</span>
-              <input type="url" value={form.public_url} onChange={set('public_url')} required placeholder="https://ai.thegarchagroup.com/ird-qr" /></label>
+            <legend><span className="link-section__num">1</span> Public link <span className="muted">— the big panel (optional: leave empty for a back-end-only service)</span></legend>
+            <label className="field"><span className="field__label"><Globe size={13} className="inline-icon" /> Public URL</span>
+              <input type="url" value={form.public_url} onChange={set('public_url')} placeholder="https://ai.thegarchagroup.com/ird-qr" /></label>
             <div className="form__row">
               <label className="field"><span className="field__label">Panel title</span>
                 <input value={form.public_title} onChange={set('public_title')} maxLength={150} placeholder="e.g. In-room dining menu" /></label>
@@ -135,10 +136,10 @@ export default function ServiceFormModal({ open, service, departments, defaultDe
 
           {/* 2 · Back-end link */}
           <fieldset className="link-section link-section--backend">
-            <legend><span className="link-section__num">2</span> Back-end link <span className="muted">— the row under the panel</span></legend>
+            <legend><span className="link-section__num">2</span> Back-end link <span className="muted">— the row under the panel (optional)</span></legend>
             <div className="form__row">
-              <label className="field"><span className="field__label"><Lock size={13} className="inline-icon" /> Back-end URL *</span>
-                <input type="url" value={form.backend_url} onChange={set('backend_url')} required placeholder="https://ai.thegarchagroup.com/ird-qr-app/staff" /></label>
+              <label className="field"><span className="field__label"><Lock size={13} className="inline-icon" /> Back-end URL</span>
+                <input type="url" value={form.backend_url} onChange={set('backend_url')} placeholder="https://ai.thegarchagroup.com/ird-qr-app/staff" /></label>
               <label className="field"><span className="field__label">Row label</span>
                 <input value={form.backend_label} onChange={set('backend_label')} maxLength={150} placeholder="Admin back end access" /></label>
             </div>

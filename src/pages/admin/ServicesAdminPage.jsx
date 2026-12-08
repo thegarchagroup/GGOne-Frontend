@@ -83,9 +83,7 @@ export default function ServicesAdminPage() {
                     <strong>{s.name}</strong>
                     <span className="tag">{s.department_name}</span>
                     {!s.is_active && <span className="pill pill--muted"><EyeOff size={12} />&nbsp;Hidden</span>}
-                    {!s.links.some((l) => l.kind === 'backend') && (
-                      <span className="pill pill--warn" title="Edit this service to add its back-end link">No back-end link</span>
-                    )}
+                    {!s.links.some((l) => l.kind === 'property') && <span className="pill">Back end only</span>}
                     {s.open_mode === 'same_tab' && <span className="pill">Full page</span>}
                   </div>
                   <div className="admin-item__links">

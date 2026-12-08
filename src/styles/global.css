@@ -1074,3 +1074,8 @@ textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, mono
 .svc3__row { min-height: 52px; }
 .svc3__row--empty { visibility: hidden; }
 .svc3__foot { margin-top: auto; }
+
+/* back-end-only service: grey panel in place of the public one */
+.svc3__panel--none { align-items: center; justify-content: center; text-align: center; gap: 6px; background: repeating-linear-gradient(135deg, #f6f7f9 0 10px, #f1f3f6 10px 20px); border: 1.5px dashed #d6dbe4; box-shadow: none; color: var(--ink-2); }
+.svc3__none-title { font: 600 22px/1.1 var(--font-display); color: var(--ink); }
+.svc3__none-sub { font-size: 12.5px; color: var(--muted); max-width: 220px; }
