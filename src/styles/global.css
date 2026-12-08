@@ -1061,3 +1061,16 @@ textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, mono
   .oc-person, .oc-box { break-inside: avoid; box-shadow: none; }
   .oc-leader, .oc-ops__bar, .oc-badge, .oc-person.is-lead { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---------- Service cards: all the same size ---------- */
+.svc2-grid { align-items: stretch; }
+.svc3 { height: 100%; }
+.svc3__head { min-height: 46px; }
+.svc3__title h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.svc3__title p { min-height: 1.4em; }
+.svc3__panel { height: 196px; min-height: 0; flex-shrink: 0; }
+.svc3__ptitle { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.svc3__psub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.svc3__row { min-height: 52px; }
+.svc3__row--empty { visibility: hidden; }
+.svc3__foot { margin-top: auto; }

@@ -37,8 +37,8 @@ export default function ServiceCard({ service, departmentId, index = 0, preview 
           {img ? <img src={img} alt="" /> : <span>{initials(service.name || '?')}</span>}
         </span>
         <div className="svc3__title">
-          <h3>{service.name || 'Service name'}</h3>
-          {service.description && <p>{service.description}</p>}
+          <h3 title={service.name}>{service.name || 'Service name'}</h3>
+          <p title={service.description}>{service.description || '\u00a0'}</p>
         </div>
       </header>
 
@@ -55,12 +55,15 @@ export default function ServiceCard({ service, departmentId, index = 0, preview 
         </LinkTo>
       )}
 
-      {backend && (
+      {backend ? (
         <LinkTo link={backend} className="svc3__row">
           <Lock size={16} className="svc3__row-icon" />
           <span className="svc3__row-label">{backend.label || 'Back end access'}</span>
           <span className="svc3__row-btn">Open <ArrowRight size={13} /></span>
         </LinkTo>
+      ) : (
+        // keeps every card the same height when a service has no back-end link yet
+        <div className="svc3__row svc3__row--empty" aria-hidden="true" />
       )}
 
       {pub && (
