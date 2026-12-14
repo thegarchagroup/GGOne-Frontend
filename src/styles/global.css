@@ -1143,3 +1143,61 @@ textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, mono
 .roster-grid-wrap.is-month thead th b { font-size: 14px; }
 @media (max-width: 720px) { .roster__legend { margin-left: 0; } .roster__nav strong { min-width: 0; } }
 .roster-grid thead th small { display: block; }
+
+
+/* ==========================================================================
+   Department page + service cards: final design (matches the approved mock-up)
+   ========================================================================== */
+/* banner */
+.dept-hero { align-items: flex-end; min-height: 226px; padding: 30px 32px 34px; }
+.dept-hero__content { align-items: center; }
+.dept-hero h1 { font-weight: 500; font-size: 54px; }
+.dept-hero p { font-size: 16px; }
+.dept-hero__icon { width: 54px; height: 54px; border-radius: 14px; }
+.dept-hero__big-icon { top: 5%; right: 6%; width: 21%; height: 88%; opacity: .3; }
+.dept-hero__big-icon * { vector-effect: non-scaling-stroke; stroke-width: 11px; }
+
+/* org chart / roster tiles */
+.org-tile { padding: 18px 20px; }
+.org-tile__icon { width: 54px; height: 54px; }
+.org-tile__text strong { font-weight: 500; font-size: 26px; }
+.org-tile__text span { font-size: 14px; }
+.org-tile__go { height: 38px; padding: 0 18px; font-size: 15px; }
+.section-title { font-size: 26px; }
+
+/* service cards */
+.svc2-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+.svc3 { gap: 12px; padding: 15px; border-radius: 22px; }
+.svc3__head { gap: 14px; min-height: 48px; }
+.svc3__logo { width: 46px; height: 46px; border-radius: 9px; font: 500 20px/1 var(--font-display); }
+.svc3__title h3 { font-size: 18px; font-weight: 600; color: var(--ink); }
+.svc3__title p { font-size: 13.5px; margin-top: 2px; }
+
+.svc3__panel {
+  height: auto; aspect-ratio: 452 / 240; min-height: 186px; padding: 8px 18px 16px; border-radius: 14px;
+  align-items: stretch; justify-content: space-between;
+}
+.svc3__center { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 2px; }
+.svc3__icon { width: 66px; height: 66px; color: #fff; filter: drop-shadow(0 1px 1px rgba(20, 40, 70, .25)); transition: transform .4s cubic-bezier(.3,1.6,.5,1); }
+a.svc3__panel:hover .svc3__icon { transform: translateY(-2px) scale(1.05); }
+.svc3__ptitle {
+  margin-top: 2px; font: 500 30px/1.1 var(--font-display); color: #fff; letter-spacing: 0;
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+}
+.svc3__psub { display: block; margin-top: 2px; font-size: 15px; line-height: 1.35; color: rgba(255,255,255,.95); -webkit-line-clamp: 1; }
+.svc3__btn { align-self: flex-start; margin-top: 0; height: 34px; padding: 0 16px; gap: 8px; background: #fff; font-size: 14.5px; font-weight: 500; }
+.svc3__panel .svc3__btn { color: var(--btn-text); }
+
+.svc3__row { min-height: 50px; padding: 9px 9px 9px 16px; border-radius: 12px; }
+.svc3__row-icon { color: var(--ink-2); }
+.svc3__row-label { font-size: 16px; font-weight: 500; color: var(--ink); }
+.svc3__row-btn { height: 32px; padding: 0 13px; font-size: 14px; }
+.svc3__foot { font-size: 13px; padding: 0 4px; }
+
+/* service form: panel icon picker */
+.icon-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.icon-picker__opt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 4px 7px; border-radius: 10px; cursor: pointer; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--ink-2); font-size: 11px; text-align: center; transition: border-color .15s, background .15s, color .15s; }
+.icon-picker__opt input { position: absolute; opacity: 0; pointer-events: none; }
+.icon-picker__opt:hover { border-color: var(--sky); color: var(--sky-dark); }
+.icon-picker__opt.is-on { border-color: var(--sky-dark); background: var(--sky-soft); color: var(--sky-dark); font-weight: 600; }
+.icon-picker__opt:has(input:focus-visible) { outline: 2px solid var(--brass); outline-offset: 2px; }

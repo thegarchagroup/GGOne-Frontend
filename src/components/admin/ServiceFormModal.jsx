@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { Globe, Lock } from 'lucide-react'
 import { createService, updateService } from '../../api/adminApi'
 import { useToast } from '../../context/ToastContext'
-import { HOTELS } from '../../constants/hotels'
 import { SERVICE_COLORS } from '../../constants/serviceColors'
+import { SERVICE_ICONS, iconKey } from '../../constants/serviceIcons'
 import { errorMessage } from '../../utils/helpers'
 import ServiceCard from '../cards/ServiceCard'
 import ImageUploader from '../common/ImageUploader'
@@ -15,7 +15,7 @@ const blank = (deptId) => ({
   department_id: deptId ? Number(deptId) : '', name: '', description: '', image_url: null,
   open_mode: 'embed', sort_order: 0, is_active: true, accent: 'sky',
   // public link + its panel
-  hotel: '', public_url: '', public_title: '', public_subtitle: '', public_button: '',
+  icon: 'app', public_url: '', public_title: '', public_subtitle: '', public_button: '',
   // back-end link
   backend_label: 'Admin back end access', backend_url: '',
 })
@@ -28,23 +28,23 @@ const fromService = (s) => {
     ...blank(),
     ...s,
     accent: s.accent || 'sky',
-    hotel: pub?.code || '',
+    icon: iconKey(pub?.code),
     public_url: pub?.url || '',
     backend_label: be?.label || 'Admin back end access',
     backend_url: be?.url || '',
   }
 }
 
-// The form's fields → the links the API stores (a field left empty = no such link)
+// The form's fields → the links the API stores (a field left empty = no such link).
+// The panel icon is kept in the public link's `code`.
 const toLinks = (f) => {
-  const hotel = HOTELS.find((h) => h.code === f.hotel)
   const links = []
-  if (f.public_url.trim()) links.push({ kind: 'property', code: hotel?.code || '', label: hotel?.label || '', url: f.public_url.trim() })
+  if (f.public_url.trim()) links.push({ kind: 'property', code: f.icon, label: '', url: f.public_url.trim() })
   if (f.backend_url.trim()) links.push({ kind: 'backend', code: '', label: f.backend_label.trim() || 'Admin back end access', url: f.backend_url.trim() })
   return links
 }
 
-/** Add / edit a service: asks for the public link and the back-end link, with a live preview of the card. */
+/** Add / edit a service: its public link (panel) and/or its back-end link, with a live preview of the card. */
 export default function ServiceFormModal({ open, service, departments, defaultDepartmentId, onClose, onSaved }) {
   const toast = useToast()
   const editing = !!service
@@ -88,12 +88,10 @@ export default function ServiceFormModal({ open, service, departments, defaultDe
   }
 
   // What the card will look like, updated as you type
-  const previewService = {
-    ...form, id: 0, links: toLinks(form).map((l, i) => ({ ...l, id: i + 1 })),
-  }
+  const previewService = { ...form, id: 0, links: toLinks(form).map((l, i) => ({ ...l, id: i + 1 })) }
 
   return (
-    <Modal open={open} onClose={onClose} title={editing ? `Edit ${service.name}` : 'Add service'} width={1060}
+    <Modal open={open} onClose={onClose} title={editing ? `Edit ${service.name}` : 'Add service'} width={1080}
       footer={<>
         <button className="btn btn--ghost" onClick={onClose}>Cancel</button>
         <button className="btn btn--primary" form="svc-form" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
@@ -107,31 +105,35 @@ export default function ServiceFormModal({ open, service, departments, defaultDe
                 {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select></label>
             <label className="field"><span className="field__label">Service name *</span>
-              <input value={form.name} onChange={set('name')} required maxLength={150} placeholder="e.g. The Maxwell Reserve, in-room dining" /></label>
+              <input value={form.name} onChange={set('name')} required maxLength={150} placeholder="e.g. The Maxwell Reserve — In-Room Dining" /></label>
           </div>
           <label className="field"><span className="field__label">Short description</span>
-            <input value={form.description} onChange={set('description')} placeholder="e.g. Staff console for in-room dining QR orders" /></label>
+            <input value={form.description} onChange={set('description')} placeholder="e.g. Staff console for in-room dining QR orders." /></label>
 
           {/* 1 · Public link */}
           <fieldset className="link-section">
             <legend><span className="link-section__num">1</span> Public link <span className="muted">— the big panel (optional: leave empty for a back-end-only service)</span></legend>
             <label className="field"><span className="field__label"><Globe size={13} className="inline-icon" /> Public URL</span>
-              <input type="url" value={form.public_url} onChange={set('public_url')} placeholder="https://ai.thegarchagroup.com/ird-qr" /></label>
+              <input type="url" value={form.public_url} onChange={set('public_url')} placeholder="https://ai.thegarchagroup.com/ird-qr-app" /></label>
+            <div className="field">
+              <span className="field__label">Panel icon</span>
+              <div className="icon-picker" role="radiogroup" aria-label="Panel icon">
+                {Object.entries(SERVICE_ICONS).map(([key, { name, Icon }]) => (
+                  <label key={key} className={`icon-picker__opt${form.icon === key ? ' is-on' : ''}`} title={name}>
+                    <input type="radio" name="icon" value={key} checked={form.icon === key} onChange={set('icon')} />
+                    <Icon size={22} strokeWidth={1.75} /><span>{name}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
             <div className="form__row">
               <label className="field"><span className="field__label">Panel title</span>
-                <input value={form.public_title} onChange={set('public_title')} maxLength={150} placeholder="e.g. In-room dining menu" /></label>
-              <label className="field"><span className="field__label">Hotel (optional)</span>
-                <select value={form.hotel} onChange={set('hotel')}>
-                  <option value="">None</option>
-                  {HOTELS.map((h) => <option key={h.code} value={h.code}>{h.code} · {h.label}</option>)}
-                </select></label>
-            </div>
-            <div className="form__row">
-              <label className="field"><span className="field__label">Line under the title</span>
-                <input value={form.public_subtitle} onChange={set('public_subtitle')} maxLength={300} placeholder="e.g. The menu guests see when they scan the QR code" /></label>
+                <input value={form.public_title} onChange={set('public_title')} maxLength={150} placeholder={form.name || 'Same as the service name'} /></label>
               <label className="field"><span className="field__label">Button text</span>
-                <input value={form.public_button} onChange={set('public_button')} maxLength={60} placeholder="Open" /></label>
+                <input value={form.public_button} onChange={set('public_button')} maxLength={60} placeholder="Launch" /></label>
             </div>
+            <label className="field"><span className="field__label">Line under the title</span>
+              <input value={form.public_subtitle} onChange={set('public_subtitle')} maxLength={300} placeholder="e.g. In-Room Dining QR" /></label>
           </fieldset>
 
           {/* 2 · Back-end link */}

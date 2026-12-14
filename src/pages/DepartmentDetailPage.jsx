@@ -42,10 +42,7 @@ export default function DepartmentDetailPage() {
           <img src={img} alt="" className="dept-hero__img" />
         ) : (
           <div className="dept-hero__art" aria-hidden="true">
-            <Icon className="dept-hero__big-icon" strokeWidth={1} />
-            {Array.from({ length: 14 }, (_, i) => (
-              <span key={i} className="spark" style={{ '--x': `${(i * 37) % 100}%`, '--d': `${(i % 7) * 0.9}s`, '--s': `${4 + (i % 4) * 2}px` }} />
-            ))}
+            <Icon className="dept-hero__big-icon" strokeWidth={1} preserveAspectRatio="none" />
           </div>
         )}
         <div className="dept-hero__shade" />
