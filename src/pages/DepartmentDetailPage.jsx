@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { AppWindow, ArrowRight, Network, Plus } from 'lucide-react'
+import { AppWindow, ArrowRight, CalendarDays, Lock, Network, Plus } from 'lucide-react'
 import { getDepartment, getDepartmentServices } from '../api/portalApi'
 import { getOrgChart } from '../api/orgChartApi'
 import { useAuth } from '../context/AuthContext'
@@ -10,6 +10,9 @@ import ServiceCard from '../components/cards/ServiceCard'
 import Breadcrumbs from '../components/common/Breadcrumbs'
 import { EmptyState, ErrorState, Spinner } from '../components/common/Feedback'
 import RevealText from '../components/effects/RevealText'
+
+// Departments that show the Reservations roster tile
+const ROSTER_DEPARTMENTS = ['hr', 'reservations']
 
 export default function DepartmentDetailPage() {
   const { deptId } = useParams()
@@ -68,6 +71,17 @@ export default function DepartmentDetailPage() {
             <span>{orgChart.data.properties.map((p) => p.name).join(' · ')} · updated {orgChart.data.updated_label}</span>
           </span>
           <span className="org-tile__go">View chart <ArrowRight size={15} /></span>
+        </Link>
+      )}
+
+      {ROSTER_DEPARTMENTS.includes(dept.slug) && (
+        <Link to={`/departments/${dept.id}/roster`} className="org-tile org-tile--roster">
+          <span className="org-tile__icon"><CalendarDays size={26} /></span>
+          <span className="org-tile__text">
+            <strong>Reservations Roster</strong>
+            <span>Who works when, live from the Dropbox roster file · PIN required</span>
+          </span>
+          <span className="org-tile__go"><Lock size={14} /> Open roster</span>
         </Link>
       )}
 

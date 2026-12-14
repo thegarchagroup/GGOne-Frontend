@@ -7,6 +7,7 @@ import DepartmentDetailPage from './pages/DepartmentDetailPage'
 import ServiceViewerPage from './pages/ServiceViewerPage'
 import NotFoundPage from './pages/NotFoundPage'
 import OrgChartPage from './pages/OrgChartPage'
+import RosterPage from './pages/RosterPage'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminsPage from './pages/admin/AdminsPage'
 import DepartmentsAdminPage from './pages/admin/DepartmentsAdminPage'
@@ -28,6 +29,9 @@ export default function App() {
         {/* One org chart, reachable from every department it's linked to */}
         <Route path="org-chart" element={<OrgChartPage />} />
         <Route path="departments/:deptId/org-chart" element={<OrgChartPage />} />
+        {/* Reservations roster from Dropbox (PIN protected) */}
+        <Route path="roster" element={<RosterPage />} />
+        <Route path="departments/:deptId/roster" element={<RosterPage />} />
 
         {/* Admin console */}
         <Route element={<ProtectedRoute adminOnly />}>
