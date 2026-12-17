@@ -10,6 +10,7 @@ import ServiceCard from '../components/cards/ServiceCard'
 import Breadcrumbs from '../components/common/Breadcrumbs'
 import { EmptyState, ErrorState, Spinner } from '../components/common/Feedback'
 import RevealText from '../components/effects/RevealText'
+import HrHubPage from './hr/HrHubPage'
 
 // Departments that show the Reservations roster tile
 const ROSTER_DEPARTMENTS = ['hr', 'reservations']
@@ -29,6 +30,8 @@ export default function DepartmentDetailPage() {
   if (error) return <div className="page"><ErrorState message={error} onRetry={reload} /></div>
 
   const [dept, services] = data
+  // HR has its own landing page (HR Hub)
+  if (dept.slug === 'hr') return <HrHubPage dept={dept} services={services} />
   const theme = themeFor(dept.slug)
   const Icon = theme.icon
   const img = assetUrl(dept.image_url)

@@ -8,6 +8,7 @@ import ServiceViewerPage from './pages/ServiceViewerPage'
 import NotFoundPage from './pages/NotFoundPage'
 import OrgChartPage from './pages/OrgChartPage'
 import RosterPage from './pages/RosterPage'
+import SopPage from './pages/hr/SopPage'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminsPage from './pages/admin/AdminsPage'
 import DepartmentsAdminPage from './pages/admin/DepartmentsAdminPage'
@@ -32,6 +33,7 @@ export default function App() {
         {/* Reservations roster from Dropbox (PIN protected) */}
         <Route path="roster" element={<RosterPage />} />
         <Route path="departments/:deptId/roster" element={<RosterPage />} />
+        <Route path="departments/:deptId/sops" element={<SopPage />} />
 
         {/* Admin console */}
         <Route element={<ProtectedRoute adminOnly />}>
