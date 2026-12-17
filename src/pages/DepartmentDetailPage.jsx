@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { AppWindow, ArrowRight, CalendarDays, Lock, Network, Plus } from 'lucide-react'
+import { AppWindow, ArrowRight, CalendarDays, Lock, Network, Plus, Printer } from 'lucide-react'
 import { getDepartment, getDepartmentServices } from '../api/portalApi'
 import { getOrgChart } from '../api/orgChartApi'
 import { useAuth } from '../context/AuthContext'
@@ -11,6 +11,8 @@ import Breadcrumbs from '../components/common/Breadcrumbs'
 import { EmptyState, ErrorState, Spinner } from '../components/common/Feedback'
 import RevealText from '../components/effects/RevealText'
 import HrHubPage from './hr/HrHubPage'
+
+import { COLLATERAL } from '../constants/collateral'
 
 // Departments that show the Reservations roster tile
 const ROSTER_DEPARTMENTS = ['hr', 'reservations']
@@ -82,6 +84,17 @@ export default function DepartmentDetailPage() {
             <span>Who works when, live from the Dropbox roster file · PIN required</span>
           </span>
           <span className="org-tile__go"><Lock size={14} /> Open roster</span>
+        </Link>
+      )}
+
+      {(dept.slug === 'operations' || /^operations?$/i.test(dept.name || '')) && (
+        <Link to={`/departments/${dept.id}/collateral`} className="org-tile org-tile--collateral">
+          <span className="org-tile__icon"><Printer size={26} /></span>
+          <span className="org-tile__text">
+            <strong>On-site Collateral</strong>
+            <span>Menus · Review cards ({COLLATERAL.length}) · every printed piece on property</span>
+          </span>
+          <span className="org-tile__go">Open <ArrowRight size={15} /></span>
         </Link>
       )}
 

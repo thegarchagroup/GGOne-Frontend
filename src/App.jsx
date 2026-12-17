@@ -9,6 +9,7 @@ import NotFoundPage from './pages/NotFoundPage'
 import OrgChartPage from './pages/OrgChartPage'
 import RosterPage from './pages/RosterPage'
 import SopPage from './pages/hr/SopPage'
+import CollateralPage from './pages/ops/CollateralPage'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminsPage from './pages/admin/AdminsPage'
 import DepartmentsAdminPage from './pages/admin/DepartmentsAdminPage'
@@ -34,6 +35,7 @@ export default function App() {
         <Route path="roster" element={<RosterPage />} />
         <Route path="departments/:deptId/roster" element={<RosterPage />} />
         <Route path="departments/:deptId/sops" element={<SopPage />} />
+        <Route path="departments/:deptId/collateral" element={<CollateralPage />} />
 
         {/* Admin console */}
         <Route element={<ProtectedRoute adminOnly />}>
