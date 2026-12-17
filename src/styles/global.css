@@ -1275,3 +1275,13 @@ a.svc3__panel:hover .svc3__icon { transform: translateY(-2px) scale(1.05); }
   .keycard-open__actions { width: 100%; }
   .cred__tools { opacity: 1; }
 }
+
+/* ── Admin sign-in: quick sign-in + remember me ───────────────────────────── */
+.quick-login { display: grid; gap: 10px; margin: 6px 0 4px; }
+.quick-login__btn { height: 52px; font-size: 15px; }
+.quick-login__forget { justify-self: center; background: none; border: 0; padding: 2px 4px; font-size: 12px; color: var(--muted, #8a857c); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.quick-login__forget:hover { color: var(--ink, #1d1b18); }
+.quick-login__or { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--muted, #8a857c); }
+.quick-login__or::before, .quick-login__or::after { content: ''; flex: 1; height: 1px; background: var(--line, #e7e2d9); }
+.remember { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted, #8a857c); cursor: pointer; user-select: none; }
+.remember input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink, #1d1b18); cursor: pointer; }

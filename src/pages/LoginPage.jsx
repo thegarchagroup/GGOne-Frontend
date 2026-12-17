@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, BedDouble, CalendarCheck, ConciergeBell, Eye, EyeOff, KeyRound, LogIn, Utensils, Wrench } from 'lucide-react'
+import { ArrowLeft, BedDouble, CalendarCheck, ConciergeBell, Eye, EyeOff, KeyRound, LogIn, Utensils, Wrench, Zap } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { errorMessage } from '../utils/helpers'
 import AuroraBackground from '../components/effects/AuroraBackground'
@@ -15,6 +15,12 @@ const FLOATERS = [
   { Icon: Wrench, cls: 'floater--6' },
 ]
 
+// Quick sign-in: after one normal sign-in with "Remember me" ticked, this browser keeps the
+// username and password so the next sign-in is a single click. Stored only on this device.
+const QUICK_KEY = 'tgg.quickLogin'
+const readQuick = () => { try { return JSON.parse(localStorage.getItem(QUICK_KEY)) || null } catch { return null } }
+const saveQuick = (v) => { try { v ? localStorage.setItem(QUICK_KEY, JSON.stringify(v)) : localStorage.removeItem(QUICK_KEY) } catch { /* storage blocked */ } }
+
 /** Admin sign-in. The portal itself is open; only admins sign in, to manage it. */
 export default function LoginPage() {
   const { user, login } = useAuth()
@@ -24,16 +30,18 @@ export default function LoginPage() {
   const [showPw, setShowPw] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [remember, setRemember] = useState(true)
+  const [quick, setQuick] = useState(readQuick)
 
   const from = location.state?.from?.pathname || '/admin'
   if (user) return <Navigate to={from} replace />
 
-  const submit = async (e) => {
-    e.preventDefault()
+  const signIn = async (username, password, keep) => {
     setError('')
     setBusy(true)
     try {
-      await login(form.username, form.password)
+      await login(username, password)
+      saveQuick(keep ? { username, password } : null)
       navigate(from, { replace: true })
     } catch (err) {
       setError(errorMessage(err, 'Sign in failed'))
@@ -41,6 +49,30 @@ export default function LoginPage() {
       setBusy(false)
     }
   }
+
+  const submit = (e) => {
+    e.preventDefault()
+    signIn(form.username, form.password, remember)
+  }
+
+  const quickSignIn = async () => {
+    setError('')
+    setBusy(true)
+    try {
+      await login(quick.username, quick.password)
+      navigate(from, { replace: true })
+    } catch (err) {
+      // saved password no longer works (e.g. it was changed): forget it and fall back to the form
+      saveQuick(null)
+      setQuick(null)
+      setForm({ username: quick.username, password: '' })
+      setError(errorMessage(err, 'Quick sign-in failed, please enter your password'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const forget = () => { saveQuick(null); setQuick(null) }
 
   return (
     <div className="login">
@@ -71,9 +103,18 @@ export default function LoginPage() {
           <Link to="/" className="back-link"><ArrowLeft size={15} /> Back to the portal</Link>
           <h2>Admin sign in</h2>
           <p className="muted">Only needed to manage departments and services. Everyone can browse the portal without signing in.</p>
+          {quick && (
+            <div className="quick-login">
+              <button type="button" className="btn btn--primary btn--block btn--glow quick-login__btn" onClick={quickSignIn} disabled={busy}>
+                <Zap size={17} /> {busy ? 'Signing in…' : `Sign in as ${quick.username}`}
+              </button>
+              <button type="button" className="quick-login__forget" onClick={forget}>Forget this device</button>
+              <div className="quick-login__or"><span>or sign in with another account</span></div>
+            </div>
+          )}
           <label className="field">
             <span className="field__label">Username</span>
-            <input autoFocus autoComplete="username" value={form.username}
+            <input autoFocus={!quick} autoComplete="username" value={form.username}
               onChange={(e) => setForm({ ...form, username: e.target.value })} required />
           </label>
           <label className="field">
@@ -87,8 +128,12 @@ export default function LoginPage() {
               </button>
             </div>
           </label>
+          <label className="remember">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+            <span>Remember me on this device (one-click sign-in next time)</span>
+          </label>
           {error && <p className="form__error">{error}</p>}
-          <button className="btn btn--primary btn--block btn--glow" disabled={busy}>
+          <button className={`btn ${quick ? 'btn--ghost' : 'btn--primary btn--glow'} btn--block`} disabled={busy}>
             <LogIn size={17} /> {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
