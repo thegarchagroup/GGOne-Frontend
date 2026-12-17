@@ -15,6 +15,11 @@ const FLOATERS = [
   { Icon: Wrench, cls: 'floater--6' },
 ]
 
+// TEMPORARY direct admin login: one click, no typing.
+// ⚠ Anyone who opens the website can read these from the page's code.
+// To remove the button later, set DIRECT_LOGIN = null.
+const DIRECT_LOGIN = { username: 'admin', password: 'Apple12345!' }
+
 // Quick sign-in: after one normal sign-in with "Remember me" ticked, this browser keeps the
 // username and password so the next sign-in is a single click. Stored only on this device.
 const QUICK_KEY = 'tgg.quickLogin'
@@ -103,7 +108,16 @@ export default function LoginPage() {
           <Link to="/" className="back-link"><ArrowLeft size={15} /> Back to the portal</Link>
           <h2>Admin sign in</h2>
           <p className="muted">Only needed to manage departments and services. Everyone can browse the portal without signing in.</p>
-          {quick && (
+          {DIRECT_LOGIN && (
+            <div className="quick-login">
+              <button type="button" className="btn btn--primary btn--block btn--glow quick-login__btn" disabled={busy}
+                onClick={() => signIn(DIRECT_LOGIN.username, DIRECT_LOGIN.password, false)}>
+                <Zap size={17} /> {busy ? 'Signing in…' : 'Direct admin login'}
+              </button>
+              <div className="quick-login__or"><span>or sign in with another account</span></div>
+            </div>
+          )}
+          {!DIRECT_LOGIN && quick && (
             <div className="quick-login">
               <button type="button" className="btn btn--primary btn--block btn--glow quick-login__btn" onClick={quickSignIn} disabled={busy}>
                 <Zap size={17} /> {busy ? 'Signing in…' : `Sign in as ${quick.username}`}
@@ -133,7 +147,7 @@ export default function LoginPage() {
             <span>Remember me on this device (one-click sign-in next time)</span>
           </label>
           {error && <p className="form__error">{error}</p>}
-          <button className={`btn ${quick ? 'btn--ghost' : 'btn--primary btn--glow'} btn--block`} disabled={busy}>
+          <button className={`btn ${(DIRECT_LOGIN || quick) ? 'btn--ghost' : 'btn--primary btn--glow'} btn--block`} disabled={busy}>
             <LogIn size={17} /> {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
